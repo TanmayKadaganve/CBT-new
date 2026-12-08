@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main">
+  <div class="module">
+    <h2>Before you import</h2>
+    <div class="form-row">
+      <p class="help">Use a <b>.xlsx</b> or <b>.csv</b> file with columns named USN, Name, and DOB. Email is optional.</p>
+      <p class="help">Excel dates are read as dates. Enter text dates as day-month-year, for example <b>05-06-2005</b>.</p>
+      <p class="help">Existing students are updated by USN. If you select an exam below, imported students will also be registered for it.</p>
+    </div>
+  </div>
+  <p>
+    <a href="{% url 'admin:portal_student_template' %}">Download blank template</a>
+    &nbsp;|&nbsp;
+    <a href="{% url 'admin:portal_student_dummy' %}">Download 30 dummy students (for dry run)</a>
+  </p>
+  <div class="module aligned">
+    <h2>Select file and import options</h2>
+    <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row"><input class="default" type="submit" value="Import students"></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

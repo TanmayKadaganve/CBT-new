@@ -1,0 +1,22 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main">
+  <div class="module">
+    <h2>Before you import</h2>
+    <div class="form-row">
+      <p class="help">Use a <b>.xlsx</b> or <b>.csv</b> file with columns for Section, Q No, Question, Option A to D, Correct, and Marks.</p>
+      <p class="help">Section names must match sections in the selected exam. Correct can be an option letter or the option text.</p>
+      <p class="help">Re-importing a question number updates that question. Questions that students have already answered are left unchanged.</p>
+    </div>
+  </div>
+  <p><a href="{% url 'admin:portal_question_template' %}">Download blank template</a></p>
+  <div class="module aligned">
+    <h2>Select exam and file</h2>
+    <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="submit-row"><input class="default" type="submit" value="Import questions"></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

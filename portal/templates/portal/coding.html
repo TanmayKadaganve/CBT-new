@@ -1,0 +1,522 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="{% static 'portal/images/pyforgelabs-logo.png' %}"
+    />
+    <title>PyForgeLabs | {{ exam.title }} - {{ section.title }}</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: Arial, Helvetica, sans-serif;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        color: #172435;
+        background: #f3f6fa;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px 24px;
+        background: #fff;
+        color: #172435;
+        padding: 12px 22px;
+        border-bottom: 1px solid #dce3eb;
+        box-shadow: 0 2px 8px rgba(22, 47, 78, 0.08);
+      }
+      .topbar > div:first-child {
+        font-size: 19px;
+      }
+      .topbar .timer {
+        margin-left: auto;
+        padding: 8px 10px;
+        color: #344256;
+        font-size: 15px;
+        font-weight: 700;
+        background: #f3f6fa;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+      .topbar button {
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 4px;
+        cursor: pointer;
+        background: #e65100;
+        color: #fff;
+        font-size: 14px;
+      }
+      .topbar button:disabled {
+        opacity: 0.72;
+        cursor: not-allowed;
+      }
+      .tabs {
+        width: 100%;
+        max-width: 1600px;
+        flex: 0 0 auto;
+        margin: 0 auto;
+        padding: 10px 14px 0;
+      }
+      .tabs button {
+        margin-right: 6px;
+        padding: 7px 12px;
+        border: 1px solid #d3deeb;
+        background: linear-gradient(#fff, #f3f6fa);
+        color: #344256;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+      .tabs button:hover {
+        filter: brightness(0.94);
+      }
+      .tabs button.active {
+        background: #1265d8;
+        border-color: #1265d8;
+        color: #fff;
+      }
+      .main {
+        display: flex;
+        align-items: stretch;
+        gap: 14px;
+        width: 100%;
+        max-width: 1600px;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin: 0 auto;
+        padding: 14px;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid #dce3eb;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(22, 47, 78, 0.06);
+        padding: 18px;
+        overflow: auto;
+      }
+      .left {
+        flex: 1;
+        min-width: 0;
+        min-height: 0;
+      }
+      .right {
+        flex: 1.2;
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 20px;
+        color: #172435;
+      }
+      h2 {
+        margin: 14px 0 4px;
+        font-size: 14px;
+        color: #526271;
+      }
+      pre.block {
+        background: #f3f6fa;
+        padding: 10px;
+        border: 1px solid #e5ebf2;
+        border-radius: 4px;
+        margin: 0;
+        white-space: pre-wrap;
+        font-family: Consolas, monospace;
+        color: #263746;
+      }
+      .text {
+        white-space: pre-wrap;
+        color: #263746;
+        line-height: 1.5;
+      }
+      .bar {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin-bottom: 10px;
+        color: #344256;
+        font-size: 14px;
+      }
+      select,
+      textarea {
+        font-family: Arial, Helvetica, sans-serif;
+        border: 1px solid #d3deeb;
+        border-radius: 4px;
+        padding: 8px;
+        color: #263746;
+        background: #fff;
+      }
+      textarea {
+        width: 100%;
+        font-family: Consolas, monospace;
+        font-size: 14px;
+      }
+      #code {
+        flex: 1 1 0;
+        min-height: 0;
+        resize: none;
+      }
+      #stdin {
+        height: 70px;
+        resize: vertical;
+      }
+      .actions {
+        margin: 8px 0;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .actions button {
+        min-height: 38px;
+        padding: 0 18px;
+        border: 1px solid #1265d8;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #fff;
+        font:
+          600 13px Arial,
+          Helvetica,
+          sans-serif;
+      }
+      #runBtn {
+        background: #1265d8;
+      }
+      #submitBtn {
+        background: #e65100;
+        border-color: #e65100;
+      }
+      .actions button:hover {
+        filter: brightness(0.96);
+        transform: translateY(-1px);
+      }
+      .actions button:disabled {
+        background: #9ca3af;
+        border-color: #9ca3af;
+        cursor: not-allowed;
+      }
+      #output {
+        min-height: 70px;
+        max-height: 140px;
+        overflow: auto;
+        flex: 0 0 auto;
+        background: #172435;
+        color: #e5e7eb;
+        padding: 10px;
+        border-radius: 4px;
+        font-family: Consolas, monospace;
+        white-space: pre-wrap;
+      }
+      .ok {
+        color: #80b947;
+      }
+      .bad {
+        color: #dc2626;
+      }
+      #saved {
+        font-size: 12px;
+        color: #718096;
+      }
+      .locked {
+        padding: 40px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 1.8;
+      }
+      @media (max-width: 800px) {
+        body {
+          overflow: auto;
+        }
+        .topbar {
+          padding: 12px 16px;
+          flex-wrap: wrap;
+        }
+        .topbar .timer {
+          margin-left: 0;
+        }
+        .main {
+          flex: 1 0 auto;
+          flex-direction: column;
+          padding: 14px;
+        }
+        .left,
+        .right {
+          width: 100%;
+          min-height: 420px;
+          flex: 1 0 auto;
+        }
+        #code {
+          min-height: 220px;
+        }
+      }
+      @media (max-width: 520px) {
+        .topbar > div:first-child {
+          width: 100%;
+        }
+        .main {
+          padding: 10px;
+          gap: 12px;
+        }
+        .panel {
+          padding: 18px;
+        }
+        .actions button {
+          flex: 1 1 calc(50% - 8px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div>
+        {{ student.name }} ({{ student.usn }}) &nbsp;|&nbsp; {{ section.title }}
+      </div>
+      <div class="timer">Time left: <span id="timer">--:--</span></div>
+      <form method="post" action="{% url 'submit_exam' %}" id="examSubmit">
+        {% csrf_token %}
+        <button type="submit" id="examSubmitBtn" disabled>
+          <span id="submitLabel">Submit Exam</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div class="main">
+      <div class="panel left">
+        <h1 id="qTitle"></h1>
+        <div id="qMarks" style="color: #6b7280; font-size: 13px"></div>
+        <h2>Problem</h2>
+        <div class="text" id="qStatement"></div>
+        <h2>Input format</h2>
+        <div class="text" id="qInFmt"></div>
+        <h2>Output format</h2>
+        <div class="text" id="qOutFmt"></div>
+        <h2>Constraints</h2>
+        <div class="text" id="qCons"></div>
+        <h2>Sample input</h2>
+        <pre class="block" id="qSampleIn"></pre>
+        <h2>Sample output</h2>
+        <pre class="block" id="qSampleOut"></pre>
+      </div>
+
+      <div class="panel right">
+        <div class="bar">
+          <label
+            >Language:
+            <select id="lang">
+              {% for l in languages %}
+              <option value="{{ l }}">{{ l }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <span id="saved"></span>
+        </div>
+        <textarea id="code" spellcheck="false"></textarea>
+        <h2>Custom input (used by Run)</h2>
+        <textarea id="stdin" spellcheck="false"></textarea>
+        <div class="actions">
+          <button id="runBtn">Run</button>
+          <button id="submitBtn">Submit</button>
+          <span id="status"></span>
+        </div>
+        <div id="output">Output will appear here.</div>
+      </div>
+    </div>
+
+    {{ questions|json_script:"qdata" }}
+
+    <script>
+      const QUESTIONS = JSON.parse(document.getElementById("qdata").textContent);
+      const CSRF = "{{ csrf_token }}";
+      const URL_SAVE = "{% url 'save_code' %}";
+      const URL_RUN = "{% url 'code_run' %}";
+      const URL_SUBMIT = "{% url 'code_submit' %}";
+
+      let secondsLeft = {{ seconds_left }};
+      let secondsToSubmit = {{ seconds_to_submit }};
+      let current = 0;
+      let saveTimer = null;
+      const state = {};   // question id -> {code, language, stdin}
+      QUESTIONS.forEach(q => { state[q.id] = {code: q.code, language: q.language, stdin: q.sample_input}; });
+
+      const $ = id => document.getElementById(id);
+
+      function fmt(s) {
+        s = Math.max(0, s);
+        const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+        return (h ? h + ":" : "") + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+      }
+
+      function formatConstraints(value) {
+        const superscripts = {"0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴",
+                              "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+                              "+": "⁺", "-": "⁻"};
+        return (value || "-")
+          .replace(/\\leq?\b/g, "≤")
+          .replace(/\\geq?\b/g, "≥")
+          .replace(/\\neq\b/g, "≠")
+          .replace(/\\times\b/g, "×")
+          .replace(/\\cdot\b/g, "·")
+          .replace(/\\pm\b/g, "±")
+          .replace(/\^\{?([+-]?\d+)\}?/g, (_, exponent) =>
+            Array.from(exponent, character => superscripts[character] || character).join("")
+          )
+          .replace(/\n\s*\n+/g, "\n")
+          .trim();
+      }
+
+      function tick() {
+        $("timer").textContent = fmt(secondsLeft);
+        if (secondsLeft <= 0) { location.reload(); return; }
+        secondsLeft--;
+        if (secondsToSubmit > 0) {
+          $("submitLabel").textContent = "Submit Exam (unlocks in " + fmt(secondsToSubmit) + ")";
+          secondsToSubmit--;
+        } else {
+          $("submitLabel").textContent = "Submit Exam";
+          $("examSubmitBtn").disabled = false;
+        }
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      function post(url, payload) {
+        return fetch(url, {
+          method: "POST",
+          headers: {"Content-Type": "application/json", "X-CSRFToken": CSRF},
+          body: JSON.stringify(payload),
+        }).then(r => r.json().catch(() => ({ok: false, error: "Server error"})));
+      }
+
+      function qid() { return QUESTIONS[current].id; }
+
+      function remember() {
+        const s = state[qid()];
+        s.code = $("code").value;
+        s.language = $("lang").value;
+        s.stdin = $("stdin").value;
+      }
+
+      function showQuestion(i) {
+        if (QUESTIONS.length) remember();
+        current = i;
+        const q = QUESTIONS[i], s = state[q.id];
+        $("qTitle").textContent = (i + 1) + ". " + q.title;
+        $("qMarks").textContent = q.marks + " marks";
+        $("qStatement").textContent = q.statement;
+        $("qInFmt").textContent = q.input_format || "-";
+        $("qOutFmt").textContent = q.output_format || "-";
+        $("qCons").textContent = formatConstraints(q.constraints);
+        $("qSampleIn").textContent = q.sample_input || "-";
+        $("qSampleOut").textContent = q.sample_output || "-";
+        $("code").value = s.code;
+        $("lang").value = s.language;
+        $("stdin").value = s.stdin;
+        $("output").textContent = "Output will appear here.";
+        $("status").textContent = "";
+        document.querySelectorAll("#tabs button").forEach((b, n) => b.classList.toggle("active", n === i));
+      }
+
+      function buildTabs() {
+        QUESTIONS.forEach((q, i) => {
+          const b = document.createElement("button");
+          b.textContent = "Q" + (i + 1);
+          b.onclick = () => showQuestion(i);
+          $("tabs").appendChild(b);
+        });
+      }
+
+      function payload() {
+        remember();
+        const s = state[qid()];
+        return {question_id: qid(), language: s.language, code: s.code, stdin: s.stdin};
+      }
+
+      function autosave() {
+        clearTimeout(saveTimer);
+        $("saved").textContent = "Saving...";
+        saveTimer = setTimeout(() => {
+          post(URL_SAVE, payload()).then(r => {
+            $("saved").textContent = r.ok ? "Saved" : "Not saved: " + (r.error || "");
+          });
+        }, 1200);
+      }
+
+      $("code").addEventListener("input", autosave);
+      $("lang").addEventListener("change", autosave);
+      $("stdin").addEventListener("input", () => remember());
+
+      // Tab key inserts 4 spaces instead of leaving the editor
+      $("code").addEventListener("keydown", e => {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const t = e.target, st = t.selectionStart;
+          t.value = t.value.slice(0, st) + "    " + t.value.slice(t.selectionEnd);
+          t.selectionStart = t.selectionEnd = st + 4;
+          autosave();
+        }
+      });
+
+      function busy(on, text) {
+        $("runBtn").disabled = on;
+        $("submitBtn").disabled = on;
+        $("status").textContent = text || "";
+      }
+
+      $("runBtn").onclick = () => {
+        busy(true, "Running...");
+        post(URL_RUN, payload()).then(r => {
+          busy(false, "");
+          if (!r.ok) { $("output").innerHTML = ""; $("output").textContent = r.error || "Error"; return; }
+          let out = "";
+          if (r.status === "timeout") out = "Time limit exceeded";
+          else out = (r.stdout || "") + (r.stderr ? "\n" + r.stderr : "");
+          $("output").textContent = out || "(no output)";
+        });
+      };
+
+      $("submitBtn").onclick = () => {
+        busy(true, "Judging...");
+        post(URL_SUBMIT, payload()).then(r => {
+          busy(false, "");
+          const box = $("output");
+          box.innerHTML = "";
+          if (!r.ok) { box.textContent = r.error || "Error"; return; }
+          const head = document.createElement("div");
+          head.className = r.verdict === "Accepted" ? "ok" : "bad";
+          head.textContent = r.verdict + " - " + r.passed + "/" + r.total +
+                             " test cases passed, score " + r.score;
+          box.appendChild(head);
+          r.results.forEach(t => {
+            const line = document.createElement("div");
+            line.className = t.verdict === "Passed" ? "ok" : "bad";
+            line.textContent = "Test case " + t.n + (t.sample ? " (sample)" : "") + ": " + t.verdict;
+            box.appendChild(line);
+          });
+        });
+      };
+
+      // stop the browser back button from showing a stale page
+      window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+
+      if (QUESTIONS.length) { buildTabs(); showQuestion(0); }
+      else { document.querySelector(".main").innerHTML = '<div class="panel locked"><h1>No coding questions available</h1>This section has no coding questions yet.</div>'; }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %} {% block content %}
+<div id="content-main">
+  <div class="module">
+    <h2>Before you import</h2>
+    <div class="form-row">
+      <p class="help">
+        Use the <b>.xlsx</b> workbook with both the <b>Coding Questions</b> and
+        <b>Test Cases</b> sheets.
+      </p>
+      <p class="help">
+        Enter one row per question on Coding Questions and one row per test case
+        on Test Cases. Repeat Section and Q No on every test case row.
+      </p>
+      <p class="help">
+        Section names must match coding sections in the selected exam.
+        Re-importing replaces a question's test cases. Questions with student
+        drafts or submissions are skipped to preserve student work.
+      </p>
+    </div>
+  </div>
+  <p>
+    <a href="{% url 'admin:portal_codingquestion_template' %}"
+      >Download coding questions template</a
+    >
+  </p>
+  <div class="module aligned">
+    <h2>Select exam and workbook</h2>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %} {{ form.as_p }}
+      <div class="submit-row">
+        <input class="default" type="submit" value="Import coding questions" />
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
